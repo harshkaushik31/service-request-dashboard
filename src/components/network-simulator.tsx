@@ -31,11 +31,11 @@ export function NetworkSimulator() {
           <select
             value={settings.latency}
             onChange={(e) => update({ latency: e.target.value as SimLatency })}
-            className="h-10 rounded-lg border border-slate-300 bg-white px-2"
+            className="h-11 rounded-lg border border-slate-300 bg-white px-2 text-base sm:h-10 sm:text-sm"
           >
             <option value="fast">Fast (≈0.1s)</option>
-            <option value="normal">Normal (0.3–1.5s, random)</option>
-            <option value="slow">Slow (3–6s)</option>
+            <option value="normal">Normal (0.3-1.5s, random)</option>
+            <option value="slow">Slow (3-6s)</option>
           </select>
         </label>
         <label className="flex flex-col gap-1">
@@ -43,7 +43,7 @@ export function NetworkSimulator() {
           <select
             value={settings.fail}
             onChange={(e) => update({ fail: e.target.value as SimFail })}
-            className="h-10 rounded-lg border border-slate-300 bg-white px-2"
+            className="h-11 rounded-lg border border-slate-300 bg-white px-2 text-base sm:h-10 sm:text-sm"
           >
             <option value="none">None</option>
             <option value="list">Loading requests fails</option>

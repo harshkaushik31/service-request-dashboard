@@ -3,3 +3,11 @@
 body {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
+
+/* Avoid the grey flash on tap in mobile Safari/Chrome; we have our own active styles. */
+a,
+button,
+label,
+summary {
+  -webkit-tap-highlight-color: transparent;
+}

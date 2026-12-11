@@ -45,7 +45,7 @@ export function FilterBar({ filters, onChange, onClear }: FilterBarProps) {
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div role="group" aria-label="Filter by status" className="flex gap-1 overflow-x-auto rounded-lg bg-slate-100 p-1">
+      <div role="group" aria-label="Filter by status" className="grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1 min-[360px]:grid-cols-4 sm:flex">
           {(["", ...STATUSES] as const).map((s) => {
             const active = filters.status === s;
             return (
@@ -54,7 +54,7 @@ export function FilterBar({ filters, onChange, onClear }: FilterBarProps) {
                 type="button"
                 aria-pressed={active}
                 onClick={() => onChange({ status: s as Status | "" })}
-                className={`h-9 shrink-0 rounded-md px-3 text-sm font-medium transition ${
+                className={`min-h-10 rounded-md px-1 text-sm leading-tight font-medium transition sm:h-9 sm:min-h-0 sm:px-3 sm:whitespace-nowrap ${
                   active ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
                 }`}
               >
@@ -72,7 +72,7 @@ export function FilterBar({ filters, onChange, onClear }: FilterBarProps) {
             id="priority"
             value={filters.priority}
             onChange={(e) => onChange({ priority: e.target.value as Priority | "" })}
-            className="h-10 flex-1 rounded-lg border border-slate-300 bg-white px-2 text-sm sm:flex-none"
+                        className="h-11 flex-1 rounded-lg border border-slate-300 bg-white px-2 text-base sm:h-10 sm:flex-none sm:text-sm"
           >
             <option value="">All</option>
             {PRIORITIES.map((p) => (
@@ -85,7 +85,7 @@ export function FilterBar({ filters, onChange, onClear }: FilterBarProps) {
             <button
               type="button"
               onClick={onClear}
-              className="h-10 rounded-lg px-3 text-sm font-medium text-blue-700 hover:bg-blue-50"
+              className="h-11 rounded-lg px-3 text-sm font-medium text-blue-700 hover:bg-blue-50 sm:h-10"
             >
               Clear
             </button>
