@@ -32,7 +32,9 @@ function deferred<T>() {
 }
 
 describe("useServiceRequests", () => {
-  beforeEach(() => mockedFetch.mockReset());
+    beforeEach(() => {
+        mockedFetch.mockReset();
+      });
 
   it("shows results for the latest filter even when an older response arrives last", async () => {
     const pendingCall = deferred<ServiceRequest[]>();
