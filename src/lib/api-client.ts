@@ -27,7 +27,6 @@ async function apiFetch<T>(url: string, init: RequestInit = {}): Promise<T> {
       },
     });
   } catch (err) {
-    // Let callers tell "cancelled on purpose" apart from real failures.
     if (err instanceof DOMException && (err.name === "AbortError" || err.name === "TimeoutError")) {
       throw err;
     }
