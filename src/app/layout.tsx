@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { NetworkSimulator } from "@/components/network-simulator";
+import { OfflineBanner } from "@/components/offline-banner";
 import { CURRENT_EMPLOYEE } from "@/lib/config";
 import "./globals.css";
 
@@ -27,8 +29,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               Signed in as <strong className="text-slate-900">{CURRENT_EMPLOYEE}</strong>
             </span>
           </div>
+          <OfflineBanner />
         </header>
         <main className="mx-auto max-w-3xl px-4 py-6">{children}</main>
+        <footer className="mx-auto max-w-3xl px-4 pb-8">
+          <NetworkSimulator />
+        </footer>
       </body>
     </html>
   );

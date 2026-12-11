@@ -1,14 +1,12 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useCallback, useMemo } from "react";
 import { isPriority, isStatus, type RequestFilters } from "@/lib/types";
 
-// Filters live in the URL (?q=&status=&priority=) so they survive opening a request and pressing Back, and can be shared as a link.
-
+// Filters live in the URL (?q=&status=&priority=) so they survive opening a request and pressing Back, and can be shared as a link. The URL is updated with the native History API rather than router.replace(): Next.js keeps useSearchParams in sync with it, and it doesn't make a server round trip, so filters keep working on slow or offline connections.
 export function useRequestFilters() {
   const searchParams = useSearchParams();
-  const router = useRouter();
   const pathname = usePathname();
 
   const filters = useMemo<Required<RequestFilters>>(() => {
@@ -23,20 +21,21 @@ export function useRequestFilters() {
 
   const setFilters = useCallback(
     (patch: Partial<RequestFilters>) => {
-      const params = new URLSearchParams(searchParams.toString());
+      // Start from the current URL so quick successive changes don't overwrite each other.
+      const params = new URLSearchParams(window.location.search);
       for (const [key, value] of Object.entries(patch)) {
         if (value) params.set(key, value);
         else params.delete(key);
       }
       const qs = params.toString();
-      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+      window.history.replaceState(null, "", qs ? `${pathname}?${qs}` : pathname);
     },
-    [searchParams, router, pathname],
+    [pathname],
   );
 
   const clearFilters = useCallback(() => {
-    router.replace(pathname, { scroll: false });
-  }, [router, pathname]);
+    window.history.replaceState(null, "", pathname);
+  }, [pathname]);
 
   return { filters, setFilters, clearFilters };
-}       
+}

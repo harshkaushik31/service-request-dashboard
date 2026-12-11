@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useStatusUpdate } from "@/hooks/use-status-update";
 import { STATUSES, type ServiceRequest, type Status } from "@/lib/types";
+import { useOnlineStatus } from "@/hooks/use-online-status";
 
 interface StatusUpdaterProps {
   request: ServiceRequest;
@@ -17,6 +18,7 @@ export function StatusUpdater({ request, onUpdated, onUncertain }: StatusUpdater
     onUncertain,
   });
 
+  const online = useOnlineStatus();
   const unchanged = selected === request.status;
 
   return (
@@ -30,11 +32,10 @@ export function StatusUpdater({ request, onUpdated, onUncertain }: StatusUpdater
         {STATUSES.map((s) => (
           <label
             key={s}
-            className={`flex h-12 cursor-pointer items-center justify-center rounded-lg border text-sm font-medium transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue-300 ${
-              selected === s
+            className={`flex h-12 cursor-pointer items-center justify-center rounded-lg border text-sm font-medium transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue-300 ${selected === s
                 ? "border-blue-600 bg-blue-50 text-blue-800"
                 : "border-slate-300 bg-white text-slate-700 hover:border-slate-400"
-            } ${isSaving ? "cursor-not-allowed opacity-60" : ""}`}
+              } ${isSaving ? "cursor-not-allowed opacity-60" : ""}`}
           >
             <input
               type="radio"
@@ -56,14 +57,20 @@ export function StatusUpdater({ request, onUpdated, onUncertain }: StatusUpdater
       <button
         type="button"
         onClick={() => update(selected)}
-        disabled={isSaving || unchanged}
+        disabled={isSaving || unchanged || !online}
         aria-busy={isSaving}
         className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
       >
         {isSaving && (
           <span aria-hidden className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
         )}
-        {isSaving ? "Saving…" : unchanged ? "Choose a new status" : `Change to ${selected}`}
+        {isSaving
+          ? "Saving…"
+          : !online
+            ? "Offline: reconnect to update"
+            : unchanged
+              ? "Choose a new status"
+              : `Change to ${selected}`}
       </button>
 
       {/* Screen readers announce changes in this region */}

@@ -1,20 +1,27 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { fetchRequests } from "@/lib/api-client";
 import type { RequestFilters, ServiceRequest } from "@/lib/types";
 
-// Loads the employee's service requests for the given filters.
-// Every filter change starts a new request. Older requests are cancelled with an AbortController, and their results are ignored if they still arrive, so the list always matches the filters currently selected.
+const LIST_TIMEOUT_MS = 15_000;
+
+// Loads the employee's service requests for the given filters. Every filter change starts a new request. Older requests are cancelled with an AbortController, and their results are ignored if they still arrive, so the list always matches the filters currently selected.
 export function useServiceRequests(filters: RequestFilters) {
   const [requests, setRequests] = useState<ServiceRequest[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   const { q = "", status = "", priority = "" } = filters;
 
   useEffect(() => {
     const controller = new AbortController();
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, LIST_TIMEOUT_MS);
 
     setIsLoading(true);
     setError(null);
@@ -27,15 +34,23 @@ export function useServiceRequests(filters: RequestFilters) {
         setIsLoading(false);
       })
       .catch((err: Error) => {
-        // Cancelled on purpose: not an error the employee needs to see.
-        if (controller.signal.aborted) return;
-        setError(err.message);
+        // Cancelled because the filters changed: not an error to show.
+        if (controller.signal.aborted && !timedOut) return;
+        // Don't leave results from other filters on screen next to an error.
+        setRequests([]);
+        setError(timedOut ? "The server is taking too long to respond." : err.message);
         setIsLoading(false);
-      });
+      })
+      .finally(() => clearTimeout(timer));
 
-    // Runs before the next effect (filter changed) and on unmount.
-    return () => controller.abort();
-  }, [q, status, priority]);
+    // Runs before the next effect (filter changed / retry) and on unmount.
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [q, status, priority, reloadKey]);
 
-  return { requests, isLoading, error };
+  const reload = useCallback(() => setReloadKey((k) => k + 1), []);
+
+  return { requests, isLoading, error, reload };
 }

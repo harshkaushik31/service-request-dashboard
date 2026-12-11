@@ -14,6 +14,11 @@ const SEARCH_DEBOUNCE_MS = 300;
 export function FilterBar({ filters, onChange, onClear }: FilterBarProps) {
   // Local state so typing feels instant; the URL is updated after a short pause.
   const [search, setSearch] = useState(filters.q);
+  const [lastUrlQuery, setLastUrlQuery] = useState(filters.q);
+  if (filters.q !== lastUrlQuery) {
+    setLastUrlQuery(filters.q);
+    if (filters.q === "") setSearch("");
+  }
 
   useEffect(() => {
     if (search === filters.q) return;
@@ -79,10 +84,7 @@ export function FilterBar({ filters, onChange, onClear }: FilterBarProps) {
           {hasFilters && (
             <button
               type="button"
-              onClick={() => {
-                setSearch("");
-                onClear();
-              }}
+              onClick={onClear}
               className="h-10 rounded-lg px-3 text-sm font-medium text-blue-700 hover:bg-blue-50"
             >
               Clear

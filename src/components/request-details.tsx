@@ -1,20 +1,27 @@
 "use client";
 
+import { useDelayedFlag } from "@/hooks/use-delayed-flag";
 import { useServiceRequest } from "@/hooks/use-service-request";
 import { ApiError } from "@/lib/api-client";
 import { formatDate } from "@/lib/format";
 import { BackLink } from "./back-link";
 import { PriorityBadge, StatusBadge } from "./badges";
+import { DetailsSkeleton, ErrorState, SlowNotice } from "./states";
 import { StatusUpdater } from "./status-updater";
 
 export function RequestDetails({ id }: { id: string }) {
   const { request, setRequest, isLoading, error, reload } = useServiceRequest(id);
+  const isSlow = useDelayedFlag(!request && isLoading, 3000);
 
   if (!request && isLoading) {
     return (
       <div className="space-y-4">
         <BackLink />
-        <p className="text-sm text-slate-500">Loading request…</p>
+        <p className="sr-only" role="status">
+          Loading request…
+        </p>
+        {isSlow && <SlowNotice />}
+        <DetailsSkeleton />
       </div>
     );
   }
@@ -24,19 +31,11 @@ export function RequestDetails({ id }: { id: string }) {
     return (
       <div className="space-y-4">
         <BackLink />
-        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-          <p className="font-semibold">{notFound ? "Request not found" : "Couldn't load this request"}</p>
-          <p className="mt-1 text-sm">{error?.message}</p>
-          {!notFound && (
-            <button
-              type="button"
-              onClick={reload}
-              className="mt-3 h-10 rounded-md border border-red-300 bg-white px-3 text-sm font-medium hover:bg-red-100"
-            >
-              Try again
-            </button>
-          )}
-        </div>
+        <ErrorState
+          title={notFound ? "Request not found" : "Couldn't load this request"}
+          message={error?.message ?? "Something went wrong."}
+          onRetry={notFound ? undefined : reload}
+        />
       </div>
     );
   }
