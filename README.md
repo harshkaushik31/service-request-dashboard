@@ -193,7 +193,7 @@ The tests focus on behaviour the employee would notice (what's shown, what's sen
 
 ## Use of AI tools
 
-I used **Claude (Anthropic)** as a step-by-step guide while building this project. It suggested the project structure and the code for each step, and explained the cause of the stale-filter issue.
+I used **Claude (Anthropic)** as a step-by-step guide while building this project. It suggested me the project structure and the code for each step, and explained the cause of the stale-filter issue.
 
 How I checked its output:
 - I ran `tsc`, ESLint and the test suite after every step and committed only when all of them passed.
