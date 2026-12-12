@@ -1,8 +1,10 @@
 # Service Desk: Service Request Dashboard
 
+[![CI](https://github.com/harshkaushik31/service-request-dashboard/actions/workflows/ci.yml/badge.svg)](https://github.com/harshkaushik31/service-request-dashboard/actions/workflows/ci.yml)
+
 A mobile-first dashboard where employees view their assigned service requests, search and filter them, open the details and update their status.
 
-Built with **Next.js 15 (App Router), React 19, TypeScript and Tailwind CSS v4**, with a neo-brutalist, bento-grid design. It's tested with **Vitest** and **React Testing Library**.
+Built with **Next.js 15 (App Router), React 19, TypeScript and Tailwind CSS v4**, with a neo-brutalist, bento-grid design. It's tested with **Vitest**, **React Testing Library** and **Playwright**, and every push is checked by **GitHub Actions**.
 
 ---
 
@@ -24,6 +26,7 @@ Open http://localhost:3000.
 | `npm run dev` | Start the development server |
 | `npm test` | Run the automated tests once |
 | `npm run test:watch` | Run the tests in watch mode |
+| `npm run test:e2e` | End-to-end tests in a real browser (builds and starts the app on port 3100 first). One-time setup: `npx playwright install chromium` |
 | `npm run typecheck` | Type-check with `tsc` |
 | `npm run lint` | Lint with ESLint |
 | `npm run build && npm run start` | Production build. Use this to try installing the PWA |
@@ -50,6 +53,9 @@ To test offline behaviour, use DevTools → Network → **Offline**.
 ## How the code is organised
 
 ```
+.github/workflows/ci.yml        # CI: type-check, lint, tests, build, end-to-end tests
+e2e/                            # Playwright end-to-end tests (real browser)
+playwright.config.ts            # Builds and starts the app on port 3100 for e2e
 src/
 ├── app/                        # Next.js App Router: pages + API routes
 │   ├── page.tsx                # Dashboard page
@@ -183,7 +189,7 @@ Chrome's installability check reports no errors. Run `npm run build && npm run s
 
 ### Task 6: Tests
 
-`npm test` runs **15 tests in 5 files**:
+**Unit and component tests.** `npm test` runs **15 tests in 5 files**:
 
 | File | What it proves |
 |---|---|
@@ -195,13 +201,25 @@ Chrome's installability check reports no errors. Run `npm run build && npm run s
 
 The tests focus on behaviour the employee would notice (what's shown, what's sent), not on implementation details. I checked that the key tests actually catch regressions: the race tests fail on the original hook, and removing the double-submit guard makes the status-updater test fail with *"called 3 times"*.
 
+**End-to-end tests.** `npm run test:e2e` runs **4 Playwright tests** in a real Chromium browser, at a phone screen size, against a production build:
+
+| File | What it proves |
+|---|---|
+| `e2e/stale-filter.spec.ts` | **Task 3 in a real browser.** The *Pending* response is deliberately delayed so it arrives **after** *Completed*. Only completed requests are shown, and the count matches the cards |
+| `e2e/status-update.spec.ts` | **Double-click, then a third click while saving, sends exactly one request.** **A failed save** (the API returns 503) shows "Not saved" and keeps the real status; **Try again** saves it |
+| `e2e/offline.spec.ts` | Going offline shows the banner; changing a filter shows a clear offline error instead of a broken page; reconnecting **reloads the list automatically** |
+
+Network timing is controlled with Playwright's request interception, so each run is identical rather than relying on random delays. Both key tests were checked against broken code: with the original hook from the *"add service requests dashboard"* commit, the stale-filter test fails (*expected 0 Pending cards, received 5*), and without the double-submit guard the double-click test fails (*expected 1 request, received 3*).
+
+**Continuous integration.** `.github/workflows/ci.yml` runs on every push to `main` and on pull requests. It runs type-check, lint (no warnings allowed), unit tests, production build and the end-to-end tests. If the end-to-end tests fail, the Playwright report and traces are uploaded so the failure can be replayed step by step.
+
 ---
 
 ## What I'd do next
 
 - **Concurrent edits:** send the `lastUpdated` value seen by the employee with each PATCH, and have the API reject the update with `409 Conflict` if the request changed in the meantime.
 - **Data layer:** for a larger app I'd use TanStack Query, which provides cancellation, caching, retries and invalidation. Here I wrote the hooks by hand so the race-condition fix is explicit and easy to review.
-- **End-to-end tests** with Playwright for the full flows (filter → open → update → back), including offline mode.
+- **More end-to-end coverage:** Back keeps filters, the slow-connection notice, and visual regression screenshots of the bento layout.
 - **Pagination or infinite scroll** for employees with many requests.
 - **Real authentication** instead of the fixed mock user.
 - **The service worker and offline read access** described above.

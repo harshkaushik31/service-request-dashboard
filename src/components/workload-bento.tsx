@@ -3,8 +3,7 @@
 import type { ReactNode } from "react";
 import { CURRENT_EMPLOYEE } from "@/lib/config";
 import type { RequestSummary } from "@/lib/summarize";
-import type { Priority, RequestFilters, Status } from "@/lib/types";
-import { PriorityMeter } from "./badges";
+import type { RequestFilters, Status } from "@/lib/types";
 import { STATUS_BG, StatusIcon } from "./status-icon";
 
 interface WorkloadBentoProps {
@@ -21,7 +20,6 @@ interface WorkloadBentoProps {
 export function WorkloadBento({ summary, filters, onChange }: WorkloadBentoProps) {
   const count = (n: number | undefined) => (summary ? n : "–");
   const toggleStatus = (s: Status | "") => onChange({ status: filters.status === s ? "" : s });
-  const togglePriority = (p: Priority) => onChange({ priority: filters.priority === p ? "" : p });
 
   return (
     <section aria-label="Your workload" className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
