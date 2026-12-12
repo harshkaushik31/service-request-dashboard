@@ -1,10 +1,69 @@
 @import "tailwindcss";
 
-body {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+/*
+ * Neo-brutalist design tokens. Usable as Tailwind classes:
+ * bg-cream, text-ink, bg-pending, bg-progress, bg-done, bg-high, bg-accent, ...
+ */
+@theme {
+  --font-sans: "Space Grotesk Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --color-ink: #000000;
+  --color-ink-soft: #3d3d3d;
+  --color-cream: #fff4e0;
+  --color-accent: #b69cff;
+
+  /* Status colours (always paired with black text and the status glyph) */
+  --color-pending: #ffd23f;
+  --color-progress: #7cc4ff;
+  --color-done: #6ee7a8;
+
+  /* Priority colours */
+  --color-high: #ff7b7b;
+  --color-medium: #ffb054;
+  --color-low: #e2e2e2;
 }
 
-/* Avoid the grey flash on tap in mobile Safari/Chrome; we have our own active styles. */
+/* The signature look: thick black border, rounded corners and a hard offset shadow */
+@utility brut {
+  border: 2px solid var(--color-ink);
+  border-radius: 0.75rem;
+  box-shadow: 4px 4px 0 0 var(--color-ink);
+}
+
+/* Interactive boxes lift on hover and press down when clicked */
+@utility brut-press {
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease;
+  &:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 0 var(--color-ink);
+  }
+  &:active,
+  &[aria-pressed="true"] {
+    transform: translate(3px, 3px);
+    box-shadow: 1px 1px 0 0 var(--color-ink);
+  }
+  &:disabled {
+    transform: none;
+    box-shadow: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+/* One consistent, clearly visible keyboard focus style everywhere */
+:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+/* Avoid the grey flash on tap in mobile Safari/Chrome; we have our own pressed styles. */
 a,
 button,
 label,

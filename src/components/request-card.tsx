@@ -1,27 +1,23 @@
 import Link from "next/link";
-import { formatDate } from "@/lib/format";
+import { formatShortDate } from "@/lib/format";
 import type { ServiceRequest } from "@/lib/types";
 import { PriorityBadge, StatusBadge } from "./badges";
 
 export function RequestCard({ request }: { request: ServiceRequest }) {
   return (
-    <Link
-      href={`/requests/${request.id}`}
-      className="block rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-slate-300 hover:shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-xs font-medium text-slate-500">
-            {request.id} · {request.category}
-          </p>
-          <h2 className="mt-0.5 font-semibold text-slate-900">{request.title}</h2>
-        </div>
+    <Link href={`/requests/${request.id}`} className="brut brut-press flex h-full flex-col bg-white p-4">
+      <div className="flex items-center justify-between gap-3">
         <StatusBadge status={request.status} />
+        <span className="text-sm font-bold tabular-nums">{request.id}</span>
       </div>
-      <p className="mt-2 line-clamp-2 text-sm text-slate-600">{request.description}</p>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+
+      <h2 className="mt-3 text-lg leading-snug font-bold">{request.title}</h2>
+      <p className="mt-1 line-clamp-2 text-[15px] leading-relaxed text-ink-soft">{request.description}</p>
+
+      <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pt-4 text-sm">
         <PriorityBadge priority={request.priority} />
-        <span className="text-xs text-slate-500">Updated {formatDate(request.lastUpdated)}</span>
+        <span className="font-medium">{request.category}</span>
+        <span className="ml-auto text-ink-soft">Updated {formatShortDate(request.lastUpdated)}</span>
       </div>
     </Link>
   );

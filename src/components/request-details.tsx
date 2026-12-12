@@ -1,12 +1,14 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useDelayedFlag } from "@/hooks/use-delayed-flag";
 import { useServiceRequest } from "@/hooks/use-service-request";
 import { ApiError } from "@/lib/api-client";
 import { formatDate } from "@/lib/format";
 import { BackLink } from "./back-link";
-import { PriorityBadge, StatusBadge } from "./badges";
+import { PRIORITY_BG, PriorityMeter } from "./badges";
 import { DetailsSkeleton, ErrorState, SlowNotice } from "./states";
+import { STATUS_BG, StatusIcon } from "./status-icon";
 import { StatusUpdater } from "./status-updater";
 
 export function RequestDetails({ id }: { id: string }) {
@@ -15,7 +17,7 @@ export function RequestDetails({ id }: { id: string }) {
 
   if (!request && isLoading) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-5">
         <BackLink />
         <p className="sr-only" role="status">
           Loading request…
@@ -29,7 +31,7 @@ export function RequestDetails({ id }: { id: string }) {
   if (!request) {
     const notFound = error instanceof ApiError && error.status === 404;
     return (
-      <div className="space-y-4">
+      <div className="space-y-5">
         <BackLink />
         <ErrorState
           title={notFound ? "Request not found" : "Couldn't load this request"}
@@ -41,45 +43,56 @@ export function RequestDetails({ id }: { id: string }) {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <BackLink />
 
-      <article className="space-y-5 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-        <header className="space-y-2">
-          <p className="text-sm font-medium text-slate-500">{request.id}</p>
-          <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">{request.title}</h1>
-          <div className="flex flex-wrap gap-2">
-            <StatusBadge status={request.status} />
-            <PriorityBadge priority={request.priority} />
-          </div>
+      {/* Bento grid: 2 columns on phones, 4 on wider screens */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+        <header className="brut col-span-2 bg-white p-4 sm:col-span-4 sm:p-5">
+          <p className="flex gap-3 text-[15px] font-bold text-ink-soft">
+            <span className="tabular-nums">{request.id}</span>
+            <span>{request.category}</span>
+          </p>
+          <h1 className="mt-1 text-[28px] leading-tight font-bold sm:text-4xl">{request.title}</h1>
         </header>
 
-        <section>
-          <h2 className="text-sm font-semibold text-slate-900">Description</h2>
-          <p className="mt-1 text-slate-700">{request.description}</p>
+        <Tile label="Status" className={STATUS_BG[request.status]}>
+          <span className="flex items-center gap-2">
+            <StatusIcon status={request.status} size={22} />
+            {request.status}
+          </span>
+        </Tile>
+        <Tile label="Priority" className={PRIORITY_BG[request.priority]}>
+          <span className="flex items-center gap-2">
+            <PriorityMeter priority={request.priority} />
+            {request.priority}
+          </span>
+        </Tile>
+        <Tile label="Assigned to" className="bg-white">
+          {request.assignedTo}
+        </Tile>
+        <Tile label="Last updated" className="bg-white">
+          {formatDate(request.lastUpdated)}
+        </Tile>
+
+        <section className="brut col-span-2 bg-white p-4 sm:col-span-4 sm:p-5">
+          <h2 className="text-lg font-bold">Description</h2>
+          <p className="mt-1 max-w-prose text-[17px] leading-relaxed">{request.description}</p>
         </section>
 
-        <dl className="grid grid-cols-1 gap-x-6 gap-y-3 border-t border-slate-100 pt-4 text-sm sm:grid-cols-2">
-          <Field label="Category" value={request.category} />
-          <Field label="Priority" value={request.priority} />
-          <Field label="Status" value={request.status} />
-          <Field label="Assigned to" value={request.assignedTo} />
-          <Field label="Last updated" value={formatDate(request.lastUpdated)} />
-        </dl>
-
-        <div className="border-t border-slate-100 pt-4">
+        <div className="brut col-span-2 bg-cream p-4 sm:col-span-4 sm:p-5">
           <StatusUpdater request={request} onUpdated={setRequest} onUncertain={reload} />
         </div>
-      </article>
+      </div>
     </div>
   );
 }
 
-function Field({ label, value }: { label: string; value: string }) {
+function Tile({ label, className, children }: { label: string; className: string; children: ReactNode }) {
   return (
-    <div>
-      <dt className="text-slate-500">{label}</dt>
-      <dd className="font-medium text-slate-900">{value}</dd>
+    <div className={`brut flex min-h-24 flex-col justify-between gap-2 p-3 sm:p-4 ${className}`}>
+      <p className="text-sm font-bold">{label}</p>
+      <p className="text-lg leading-tight font-bold">{children}</p>
     </div>
   );
 }

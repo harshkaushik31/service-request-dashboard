@@ -20,18 +20,18 @@ export function NetworkSimulator() {
   const active = settings.latency !== "normal" || settings.fail !== "none";
 
   return (
-    <details className="rounded-xl border border-slate-200 bg-white p-3 text-sm">
-      <summary className="cursor-pointer font-medium text-slate-700">
+    <details className="rounded-xl border-2 border-dashed border-ink p-3 text-sm">
+      <summary className="cursor-pointer font-bold">
         Network simulator (demo)
-        {active && <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800">active</span>}
+        {active && <span className="ml-2 rounded-full border-2 border-ink bg-pending px-2 py-0.5 text-xs font-bold">active</span>}
       </summary>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <label className="flex flex-col gap-1">
-          <span className="text-slate-600">API speed</span>
+          <span className="font-bold">API speed</span>
           <select
             value={settings.latency}
             onChange={(e) => update({ latency: e.target.value as SimLatency })}
-            className="h-11 rounded-lg border border-slate-300 bg-white px-2 text-base sm:h-10 sm:text-sm"
+            className="h-11 rounded-lg border-2 border-ink bg-white px-2 text-base font-medium sm:text-sm"
           >
             <option value="fast">Fast (≈0.1s)</option>
             <option value="normal">Normal (0.3-1.5s, random)</option>
@@ -39,11 +39,11 @@ export function NetworkSimulator() {
           </select>
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-slate-600">Simulate failure</span>
+          <span className="font-bold">Simulate failure</span>
           <select
             value={settings.fail}
             onChange={(e) => update({ fail: e.target.value as SimFail })}
-            className="h-11 rounded-lg border border-slate-300 bg-white px-2 text-base sm:h-10 sm:text-sm"
+            className="h-11 rounded-lg border-2 border-ink bg-white px-2 text-base font-medium sm:text-sm"
           >
             <option value="none">None</option>
             <option value="list">Loading requests fails</option>
@@ -52,7 +52,7 @@ export function NetworkSimulator() {
           </select>
         </label>
       </div>
-      <p className="mt-2 text-xs text-slate-500">Applies to the next API call (change a filter or press Try again).</p>
+      <p className="mt-2 text-xs font-medium text-ink-soft">Applies to the next API call (change a filter or press Try again).</p>
     </details>
   );
 }

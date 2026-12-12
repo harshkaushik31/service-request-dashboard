@@ -2,7 +2,7 @@
 
 A mobile-first dashboard where employees view their assigned service requests, search and filter them, open the details and update their status.
 
-Built with **Next.js 15 (App Router), React 19, TypeScript and Tailwind CSS v4**. It's tested with **Vitest** and **React Testing Library**.
+Built with **Next.js 15 (App Router), React 19, TypeScript and Tailwind CSS v4**, with a neo-brutalist, bento-grid design. It's tested with **Vitest** and **React Testing Library**.
 
 ---
 
@@ -60,7 +60,8 @@ src/
 │   └── layout.tsx              # Header, offline banner, simulator footer
 ├── components/                 # UI components (presentational + small containers)
 │   ├── dashboard.tsx           # List screen: wires filters + data + states
-│   ├── filter-bar.tsx          # Search (debounced), status chips, priority select
+│   ├── workload-bento.tsx      # Bento grid: workload counts that double as status filters
+│   ├── filter-bar.tsx          # Search (debounced), priority select
 │   ├── request-details.tsx     # Details screen
 │   ├── status-updater.tsx      # Status change UI with feedback
 │   ├── states.tsx              # Shared loading / empty / error / slow states
@@ -69,6 +70,7 @@ src/
 │   ├── use-service-requests.ts # List loading (race-safe, timeout, retry)
 │   ├── use-service-request.ts  # Single request loading
 │   ├── use-status-update.ts    # Status update (no double submit, failure handling)
+│   ├── use-request-summary.ts  # Workload counts for the bento grid
 │   ├── use-request-filters.ts  # Filters <-> URL query string
 │   └── use-online-status.ts, use-delayed-flag.ts
 └── lib/                        # Framework-free code
@@ -87,12 +89,26 @@ src/
 
 ---
 
+## Design
+
+The look combines **neo-brutalism** (thick black borders, hard offset shadows and flat, saturated colours) with a **bento grid** layout (tiles of different sizes in a grid).
+
+- **Workload at a glance.** The dashboard opens with a bento grid: a greeting with the number of open requests, then one tile per status with its count, and a high-priority tile. **The tiles are the filters.** Tap *Pending* to show pending requests, and tap it again to show all. The selected tile looks pressed in and is marked "Showing". The counts come from a separate request for all of the employee's requests, so they don't change while searching.
+- **The details page is a bento grid too:** the title across the top, then status, priority, assignee and last-updated tiles, then the description and the status update.
+- **Status is shown by shape as well as colour.** An empty ring means *Pending* (yellow), a half-filled ring means *In Progress* (blue), and a check means *Completed* (green). The same glyph is used in tiles, on cards, on the details page and in the status picker, so it doesn't rely on colour alone.
+- **Priority** is a three-bar meter on a coloured pill (red for high, orange for medium, grey for low).
+- **Tactile controls.** Buttons and cards lift on hover and press down when tapped; the selected status option stays pressed. Motion is turned off for people who prefer reduced motion.
+- **Contrast:** all text is black or near-black on light, saturated colours, well above WCAG AA. Focus is a thick black outline.
+- **Typography:** *Space Grotesk*, installed from npm (`@fontsource-variable`), so builds don't depend on Google Fonts.
+- **Tokens:** colours are Tailwind v4 theme tokens, and the border-plus-shadow look is two reusable utilities (`brut`, `brut-press`), all defined in `globals.css`.
+- **On phones**, the bento collapses to two columns, and the save-status button sticks to the bottom of the screen within thumb reach.
+
 ## Features by task
 
 ### Task 1: Dashboard
 - Lists the logged-in employee's requests, most recently updated first.
 - **Search by title** is case-insensitive and **debounced** (300 ms) to avoid calling the API on every keystroke.
-- **Filter by status** (chips) and **priority** (select). These combine with each other and with search, so for example *High + Pending* shows only high-priority pending requests.
+- **Filter by status** (tap a workload tile) and **priority** (select). These combine with each other and with search, so for example *High + Pending* shows only high-priority pending requests.
 - Selecting a card opens the **details page** with every field.
 
 ### Task 2: Status updates
@@ -146,10 +162,10 @@ The original hook simply stored whichever response came back **last**. There was
 
 **Mobile:**
 - Single-column, mobile-first layout that has been checked at 320, 360, 390, 768 and 1280 px with no horizontal scrolling.
-- Tap targets on mobile are at least 40 px high (status options 48 px). The status chips switch to a 2×2 grid on very narrow screens so labels are never cut off.
+- Tap targets on mobile are at least 40 px high (status options 48 px). The workload tiles use a two-column bento on phones and four columns on wider screens.
 - Form fields use 16 px text on mobile so iOS doesn't zoom in when one is focused.
 - Safe-area padding keeps content clear of the notch and home bar when installed.
-- Accessibility: proper labels, `aria-pressed` on filter chips, radio group for status, live regions for results and feedback, and visible focus styles.
+- Accessibility: proper labels, `aria-pressed` on the filter tiles, radio group for status, live regions for results and feedback, and visible focus styles.
 
 **What's implemented for PWA:**
 - A web app manifest (`src/app/manifest.ts`) with `display: standalone`, theme colours and a start URL.
@@ -167,12 +183,13 @@ Chrome's installability check reports no errors. Run `npm run build && npm run s
 
 ### Task 6: Tests
 
-`npm test` runs **13 tests in 4 files**:
+`npm test` runs **15 tests in 5 files**:
 
 | File | What it proves |
 |---|---|
 | `hooks/use-service-requests.test.tsx` | **The Task 3 fix:** out-of-order responses never show outdated results; the old request is aborted; loading isn't cleared early |
 | `components/status-updater.test.tsx` | **A failed update** shows "Not saved", leaves the saved status unchanged and never reports a success; **clicking three times sends one request**; **retry** succeeds and confirms |
+| `lib/summarize.test.ts` | The workload counts (per status, open, high priority) |
 | `lib/filter-requests.test.ts` | The brief's example (*High + Pending*), only your own requests, case-insensitive search, filters combined with search, sort order |
 | `app/api/requests/route.test.ts` | API contract: filtering via query string, a valid PATCH saves, an invalid status returns 400, an unknown ID returns 404, a simulated failure returns 503, and failed requests leave the data unchanged |
 
