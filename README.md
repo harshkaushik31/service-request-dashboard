@@ -6,6 +6,11 @@ A mobile-first dashboard where employees view their assigned service requests, s
 
 Built with **Next.js 15 (App Router), React 19, TypeScript and Tailwind CSS v4**, with a neo-brutalist, bento-grid design. It's tested with **Vitest**, **React Testing Library** and **Playwright**, and every push is checked by **GitHub Actions**.
 
+![Dashboard](/public/dashboard.png)
+![Details](/public/details.png)
+![Mobile](/public/mobile-sc.png)
+![Mobile](/public/mobile-sc-ii.png)
+
 ---
 
 ## Getting started
@@ -223,6 +228,20 @@ Network timing is controlled with Playwright's request interception, so each run
 - **Pagination or infinite scroll** for employees with many requests.
 - **Real authentication** instead of the fixed mock user.
 - **The service worker and offline read access** described above.
+
+---
+
+## Not implemented (by choice)
+
+These were left out deliberately to keep the scope focused on the brief. They are **not implemented** in this project, but here's how I'd approach each one.
+
+- **TanStack Query for data fetching.** It provides caching, retries, request cancellation and cache invalidation out of the box. I wrote the data hooks by hand on purpose, so the stale-filter fix (`AbortController` plus ignoring outdated responses) is explicit and easy to review rather than hidden inside a library. In a larger app I'd switch to TanStack Query.
+- **Service worker and offline reading.** The PWA plan in [Task 5](#task-5-mobile-and-pwa) describes caching the app shell and the last-loaded requests. I didn't add a service worker because a misconfigured cache can keep serving old code after an update, which is a real risk for an app being reviewed and changed frequently. It deserves careful testing, including the "update available, reload" flow.
+- **Pagination or infinite scroll.** The mock data is small, so the full list loads at once. With real data I'd add cursor-based pagination to the API and load more as the employee scrolls.
+- **Real authentication.** The app uses a fixed mock user (Alex). A real version would sign employees in (for example, with the company's single sign-on) and the API would return only the signed-in employee's requests.
+- **Error monitoring.** No error-tracking service is connected. In production I'd add one such as Sentry, so failed API calls and front-end errors are reported with enough context to fix them.
+- **Detecting conflicting edits.** If two people update the same request, the last save wins. I'd send the `lastUpdated` value the employee saw with each update and have the API reject it with `409 Conflict` if the request has changed since, then show the latest version.
+- **More end-to-end coverage.** For example: Back keeps filters, the slow-connection notice, and screenshot comparisons of the bento layout.
 
 ---
 
